@@ -103,3 +103,12 @@ def delete_note(db: Session, user: User, note_id: int) -> None:
     note = get_owned_note(db, user, note_id) 
     note.deleted_at = datetime.now(timezone.utc)
     db.commit() 
+def empty_trash(db: Session, user: User) -> None:
+    notes = db.query(Note).filter(
+        Note.user_id == user.id,
+        Note.deleted_at.is_not(None)
+    ).all()
+
+    for note in notes:
+        db.delete(note)
+    db.commit()
