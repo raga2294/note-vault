@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, status, Depends
  
 from app.core.deps import CurrentUser
 from app.database import SessionDep
@@ -16,7 +16,11 @@ def create_note(payload: NoteCreate, db: SessionDep, user: CurrentUser):
 @router.get("/trash", response_model=list[NoteRead])
 def list_deleted_notes(db: SessionDep, user: CurrentUser):
     return note_service.list_deleted_note(db, user)
- 
+
+@router.delete("/trash", status_code=status.HTTP_204_NO_CONTENT)
+def empty_trash(db: SessionDep, user: CurrentUser):
+    note_service.empty_trash(db, user) 
+
 # R BaseURL/notes GET
 @router.get("", response_model=list[NoteRead])
 def list_notes(db: SessionDep, user: CurrentUser):
@@ -37,10 +41,10 @@ def update_note(note_id: int, payload: NoteUpdate,  db: SessionDep, user: Curren
 def delete_note(note_id: int,  db: SessionDep, user: CurrentUser) -> None:
     note_service.delete_note(db, user, note_id) 
 
-@router.post("/trash/{note_id}/restore", response_model=NoteRead)
+@router.post("{note_id}/restore", response_model=NoteRead)
 def restore_note(note_id: int, db: SessionDep, user: CurrentUser):
     return note_service.restore_note(db, user, note_id) 
 
-@router.delete("/trash/{note_id}/permanent", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{note_id}/permanent", status_code=status.HTTP_204_NO_CONTENT)
 def permanently_delete_note(note_id: int, db: SessionDep, user: CurrentUser):
     return note_service.permanently_delete_note(db, user, note_id) 
