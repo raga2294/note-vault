@@ -111,3 +111,4 @@ def empty_trash(db: Session, user: User) -> None:
 
     for note in notes:
         db.delete(note)
+    db.commit()
